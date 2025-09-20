@@ -43,7 +43,6 @@ export class AuthService {
         uid: user.uid,
         email: user.email || '',
         displayName: displayName,
-        photoURL: user.photoURL || undefined,
         createdAt: new Date(),
         lastLoginAt: new Date(),
         gamesPlayed: 0,
@@ -51,11 +50,23 @@ export class AuthService {
         levelsCompleted: 0,
       };
 
-      await setDoc(doc(db, 'users', user.uid), {
+      // Only add photoURL if it exists
+      if (user.photoURL) {
+        userProfile.photoURL = user.photoURL;
+      }
+
+      const docData: any = {
         ...userProfile,
         createdAt: serverTimestamp(),
         lastLoginAt: serverTimestamp(),
-      });
+      };
+
+      // Only add photoURL to document if it exists
+      if (user.photoURL) {
+        docData.photoURL = user.photoURL;
+      }
+
+      await setDoc(doc(db, 'users', user.uid), docData);
 
       return user;
     } catch (error) {
